@@ -8,10 +8,14 @@ PocketF4 is a five-button handheld Snake game for the STM32 NUCLEO-F446RE. It us
 | --- | --- |
 | Board and serial | Flashing and the 115200 baud, 8N1 heartbeat passed on hardware. |
 | Display | The low-speed GPIO diagnostic passed on hardware. The screen displayed red, green, and blue bands with a blinking black-and-white square. |
-| Game firmware | The build and desktop game-logic tests passed. Rendering and a full round still need hardware verification. |
-| Five buttons | GPIO and debouncing are implemented. Each button still needs hardware verification. |
+| Game firmware | The menu rendered on hardware. A round was played on the device and confirmed steering, eating food, and starting another round. |
+| Five buttons | All five buttons passed hardware verification. The serial monitor reported Up, Down, Left, Right, and Start in order. |
 
-The first hardware SPI display test produced a white screen. The working diagnostic uses slower GPIO transfers and a different reset and initialization sequence. Both tests used the same wiring. The cause of the white screen is still under investigation.
+The first hardware SPI display test produced a white screen. The working diagnostic uses slower GPIO transfers and a different reset and initialization sequence. The game firmware now uses the same GPIO transport and display initialization sequence as the diagnostic. The display wiring stayed the same during the SPI and GPIO display tests. The cause of the white screen is still under investigation.
+
+## Game speed
+
+The snake starts at one move every 500 ms. Each food item shortens the interval by 4 ms, with a minimum of 300 ms per move. The desktop smoke test covers movement timing, pause and resume, and restarting a round.
 
 ## Setup and build
 

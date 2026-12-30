@@ -36,12 +36,12 @@ Record which firmware produced the image and any color, orientation, or border i
 ## C. Verify the five buttons
 
 1. Unplug USB, keep the verified display wiring in place, and connect the buttons using the [button wiring table](wiring-and-troubleshooting.md#3-wire-the-five-buttons).
-2. Reconnect USB and run `lcd` for the button test. Open the serial monitor, then press and release each button in order. Expect one event per press: `KEY UP`, `KEY DOWN`, `KEY LEFT`, `KEY RIGHT`, and `KEY START`.
+2. Reconnect USB and keep `snake` if the game menu is already visible. Either `snake` or `lcd` reports button presses. Open the serial monitor, then press and release each button in order. Expect one event per press: `KEY UP`, `KEY DOWN`, `KEY LEFT`, `KEY RIGHT`, and `KEY START`.
 3. Hold one button briefly to check that it produces one event on the initial press. If a button produces no event or reports a press on power-up, unplug the board and check the two contacts and the shared ground connection.
 
 ## D. Play a complete round
 
-1. Close the serial monitor and use option **4** to flash `snake`.
+1. If the board is running a different test image, close the serial monitor and use option **4** to flash `snake`.
 2. When the game menu appears, press **Start** and use the direction buttons to steer. The score rises when the snake eats. Hitting a wall or its own body ends the round.
 3. Press **Start** during play to pause, and again to resume. After a game over, press **Start** to begin a new round. The black B2 button resets the board to the startup screen.
 4. Verify all four directions, eating, pausing, resuming, a collision, and restarting. Power-cycle the board once and check that the menu returns.

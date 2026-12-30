@@ -16,7 +16,7 @@
 #if !defined(POCKETF4_BOARD_CHECK)
 static void wait_after_display_error(void)
 {
-    board_log("ERROR: MCU SPI transfer failed. Press RESET to retry.\r\n");
+    board_log("ERROR: LCD transfer failed. Press RESET to retry.\r\n");
     while (true) {
         board_led((HAL_GetTick() % 200U) < 100U);
         __WFI();
@@ -102,6 +102,10 @@ int main(void)
         wait_after_display_error();
     }
     game_init(HAL_GetTick());
+    if (!lcd_transport_ok()) {
+        wait_after_display_error();
+    }
+    board_log("Snake menu sent to LCD (GPIO serial).\r\n");
 #endif
 
 #if !defined(POCKETF4_SNAKE)

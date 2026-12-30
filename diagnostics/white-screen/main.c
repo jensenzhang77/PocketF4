@@ -16,12 +16,6 @@ static const Signal signals[COUNT] = {
     {GPIOB, GPIO_PIN_15, "SDA PB15"}
 };
 
-static void drive(unsigned index, bool high)
-{
-    const Signal *s = &signals[index];
-    HAL_GPIO_WritePin(s->port, s->pin, high ? GPIO_PIN_SET : GPIO_PIN_RESET);
-}
-
 static void probe_inputs(void)
 {
     /* Weak pulls only. A fixed level may also mean an external pull resistor. */
@@ -41,63 +35,17 @@ static void probe_inputs(void)
     }
 }
 
-static bool pin_fault;
-static void checked_drive(unsigned index, bool high)
-{
-    const Signal *s = &signals[index];
-    drive(index, high);
-    for (unsigned delay=0; delay<12; ++delay) __NOP();
-    if ((HAL_GPIO_ReadPin(s->port, s->pin) == GPIO_PIN_SET) != high) {
-        pin_fault = true;
-        HAL_GPIO_DeInit(s->port, s->pin);
-        board_log("PIN LEVEL ERROR ");
-        board_log(s->name);
-        board_log("\r\n");
-        fatal_error();
-    }
-}
-
-void board_lcd_select(bool selected) { checked_drive(CS, !selected); }
-void board_lcd_data(bool data) { checked_drive(DC, data); }
-void board_lcd_reset(bool asserted) { checked_drive(LCD_RESET, !asserted); }
-
-static HAL_StatusTypeDef slow_send(const uint8_t *data, uint16_t length)
-{
-    for (unsigned i=0; i<length; ++i) {
-        for (unsigned mask=128; mask; mask >>= 1) {
-            checked_drive(CLK, false);
-            checked_drive(MOSI, (data[i] & mask) != 0);
-            checked_drive(CLK, true);
-        }
-    }
-    return pin_fault ? HAL_ERROR : HAL_OK;
-}
-#define HAL_SPI_Transmit(handle, data, length, timeout) slow_send(data, length)
 #include "../../firmware/src/lcd.c"
-#undef HAL_SPI_Transmit
 
 int main(void)
 {
     board_init();
-    __HAL_RCC_GPIOB_CLK_ENABLE();
-    __HAL_RCC_GPIOC_CLK_ENABLE();
     board_log("LCD GPIO diagnostic\r\n");
     probe_inputs();
-    for (unsigned i=0; i<COUNT; i++) {
-        drive(i, true);
-        pin_output(signals[i].port, signals[i].pin);
+    lcd_bus_init();
+    if (!lcd_init()) {
+        fatal_error();
     }
-    HAL_Delay(300);
-    board_lcd_reset(true);
-    HAL_Delay(200);
-    board_lcd_reset(false);
-    HAL_Delay(300);
-    if (!write_command(0x01, NULL, 0)) fatal_error();
-    HAL_Delay(200);
-    if (!lcd_init()) fatal_error();
-    HAL_Delay(150);
-    write_command(0x13, NULL, 0);
-    HAL_Delay(50);
     board_log("Slow GPIO drawing RGB bands\r\n");
     lcd_fill_rect(0,0,128,53,0xF800);
     lcd_fill_rect(0,53,128,54,0x07E0);

@@ -140,32 +140,38 @@ static void test_game_and_graphics(void)
     game_update(start, BUTTON_START);
     assert(cell_center(6, 6) == head_color);
 
+    const uint32_t step_ms = 500u;
     uint32_t before = pixels_written;
     uint32_t after_draw = start + 75u;
     game_update(after_draw, 0);
-    game_update(after_draw + 239u, 0);
+    game_update(after_draw + step_ms - 1u, 0);
     assert(pixels_written == before);
-    game_update(after_draw + 240u, 0);
+    uint32_t first_move = after_draw + step_ms;
+    game_update(first_move, 0);
     assert(cell_center(7, 6) == head_color);
     assert(pixels_written > before && pixels_written - before < 600u);
 
-    game_update(after_draw + 241u, BUTTON_START);
+    game_update(first_move + 1u, BUTTON_START);
     before = pixels_written;
-    game_update(start + 1200u, BUTTON_UP);
+    uint32_t resume = first_move + 1000u;
+    game_update(resume - 1u, BUTTON_UP);
     assert(pixels_written == before && cell_center(7, 6) == head_color);
-    game_update(start + 1201u, BUTTON_START);
-    game_update(start + 1202u, BUTTON_UP);
+    game_update(resume, BUTTON_START);
+    uint32_t after_resume = resume + 1u;
+    game_update(after_resume, BUTTON_UP);
     assert(cell_center(7, 6) == head_color);
-    game_update(start + 1442u, 0);
+    uint32_t turn = after_resume + step_ms;
+    game_update(turn, 0);
     assert(cell_center(7, 5) == head_color);
-    for (uint32_t time = 1682u; time <= 2882u; time += 240u) {
-        game_update(start + time, 0);
+    for (uint32_t distance = 1u; distance <= 6u; ++distance) {
+        game_update(turn + distance * step_ms, 0);
     }
     assert(cell_center(7, 0) == head_color);
     before = pixels_written;
-    game_update(start + 3121u, BUTTON_DOWN);
+    uint32_t restart = turn + 7u * step_ms;
+    game_update(restart - 1u, BUTTON_DOWN);
     assert(pixels_written == before);
-    game_update(start + 3122u, BUTTON_START);
+    game_update(restart, BUTTON_START);
     assert(cell_center(6, 6) == head_color);
 
     before = pixels_written;

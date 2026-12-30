@@ -47,7 +47,7 @@ static bool transport_ok;
 
 static bool write_spi(const uint8_t *bytes, uint16_t count)
 {
-    if (HAL_SPI_Transmit(board_lcd_spi(), bytes, count, 40) != HAL_OK) {
+    if (!board_lcd_write(bytes, count)) {
         transport_ok = false;
         return false;
     }
@@ -78,6 +78,18 @@ bool lcd_init(void)
 {
     bytes_sent = 0;
     transport_ok = true;
+#if defined(POCKETF4_LCD_GPIO)
+    /* Match the power-up and reset sequence that passed on the physical panel. */
+    HAL_Delay(300);
+    board_lcd_reset(true);
+    HAL_Delay(200);
+    board_lcd_reset(false);
+    HAL_Delay(300);
+    if (!write_command(0x01, NULL, 0)) {
+        return false;
+    }
+    HAL_Delay(200);
+#endif
     board_lcd_reset(true);
     HAL_Delay(100);
     board_lcd_reset(false);
@@ -95,7 +107,15 @@ bool lcd_init(void)
     if (!write_command(CMD_DISPLAY_ON, NULL, 0)) {
         return false;
     }
+#if defined(POCKETF4_LCD_GPIO)
+    HAL_Delay(150);
+    if (!write_command(0x13, NULL, 0)) {
+        return false;
+    }
+    HAL_Delay(50);
+#else
     HAL_Delay(20);
+#endif
     return true;
 }
 

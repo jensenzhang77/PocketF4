@@ -8,7 +8,7 @@ void board_init(void);
 void board_led(bool on);
 void board_log(const char *message);
 
-SPI_HandleTypeDef *board_lcd_spi(void);
+bool board_lcd_write(const uint8_t *bytes, uint16_t length);
 void board_lcd_select(bool selected);
 void board_lcd_data(bool data);
 void board_lcd_reset(bool asserted);

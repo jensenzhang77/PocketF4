@@ -79,7 +79,7 @@ Arduino Dx ----[ closes when pressed ]---- breadboard GND rail ---- CN6 GND
 
 `CN5` and `CN9` are the single-column black sockets just to the left of `CN10`. Match the Arduino labels at those sockets. Male-to-male jumpers can connect the sockets to the breadboard. The GPIO internal pull-ups hold the inputs high when released. Pressing a switch pulls its input low.
 
-Reconnect USB and run `lcd` with the serial monitor open. Press each button for about half a second and release it. The expected events are `KEY UP`, `KEY DOWN`, `KEY LEFT`, `KEY RIGHT`, and `KEY START`. In Snake, test a turn perpendicular to the current direction. The game ignores a 180-degree reversal.
+Reconnect USB and open the serial monitor while running `snake` or `lcd`. Press each button for about half a second and release it. The expected events are `KEY UP`, `KEY DOWN`, `KEY LEFT`, `KEY RIGHT`, and `KEY START`. In Snake, test a turn perpendicular to the current direction. The game ignores a 180-degree reversal.
 
 ## 4. Troubleshooting
 

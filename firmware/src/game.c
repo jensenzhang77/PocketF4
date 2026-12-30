@@ -10,9 +10,9 @@ enum {
     FIELD_X = (LCD_WIDTH - FIELD_WIDTH) / 2,
     FIELD_Y = 28,
     FOOTER_Y = 140,
-    STEP_START_MS = 240,
-    STEP_MIN_MS = 100,
-    STEP_ACCEL_MS = 7
+    STEP_START_MS = 500,
+    STEP_MIN_MS = 300,
+    STEP_ACCEL_MS = 4
 };
 
 enum {

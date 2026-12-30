@@ -35,7 +35,9 @@ static void fatal_error(void)
 }
 
 #if !defined(POCKETF4_BOARD_CHECK)
+#if !defined(POCKETF4_LCD_GPIO)
 static SPI_HandleTypeDef spi;
+#endif
 
 void board_lcd_select(bool selected)
 {
@@ -52,20 +54,42 @@ void board_lcd_reset(bool asserted)
     HAL_GPIO_WritePin(GPIOC, GPIO_PIN_7, asserted ? GPIO_PIN_RESET : GPIO_PIN_SET);
 }
 
-SPI_HandleTypeDef *board_lcd_spi(void)
+bool board_lcd_write(const uint8_t *bytes, uint16_t length)
 {
-    return &spi;
+#if defined(POCKETF4_LCD_GPIO)
+    /* The panel samples MOSI on the rising edge. Leave SCK high between bytes. */
+    for (uint16_t i = 0; i < length; ++i) {
+        for (unsigned mask = 0x80; mask != 0; mask >>= 1) {
+            HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15,
+                              (bytes[i] & mask) != 0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+            for (unsigned delay = 0; delay < 12; ++delay) {
+                __NOP();
+            }
+            HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, GPIO_PIN_SET);
+            for (unsigned delay = 0; delay < 12; ++delay) {
+                __NOP();
+            }
+        }
+    }
+    return true;
+#else
+    return HAL_SPI_Transmit(&spi, bytes, length, 40) == HAL_OK;
+#endif
 }
 
-static void spi_init(void)
+static void lcd_bus_init(void)
 {
-    __HAL_RCC_SPI2_CLK_ENABLE();
-
     board_lcd_select(false);
     board_lcd_data(true);
     board_lcd_reset(false);
     pin_output(GPIOB, GPIO_PIN_12);
     pin_output(GPIOC, GPIO_PIN_6 | GPIO_PIN_7);
+#if defined(POCKETF4_LCD_GPIO)
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13 | GPIO_PIN_15, GPIO_PIN_SET);
+    pin_output(GPIOB, GPIO_PIN_13 | GPIO_PIN_15);
+#else
+    __HAL_RCC_SPI2_CLK_ENABLE();
     pin_alternate(GPIOB, GPIO_PIN_13 | GPIO_PIN_15, GPIO_AF5_SPI2);
 
     spi.Instance = SPI2;
@@ -83,6 +107,7 @@ static void spi_init(void)
         board_log("ERROR SPI2 init\r\n");
         fatal_error();
     }
+#endif
 }
 
 typedef struct {
@@ -160,7 +185,7 @@ void board_init(void)
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_GPIOC_CLK_ENABLE();
     buttons_init();
-    spi_init();
+    lcd_bus_init();
 #endif
 }
 
