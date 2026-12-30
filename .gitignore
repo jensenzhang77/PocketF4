@@ -1,0 +1,7 @@
+/.venv/
+/.platformio/
+/.pio/
+/artifacts/
+/local-logs/
+/.vscode/
+/tools/pulseview/
